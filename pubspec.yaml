@@ -1,5 +1,5 @@
-name: finance_wallet
-description: Финансовый кошелёк приложение
+name: smart_assistant
+description: Умный персональный ассистент - учебный проект
 publish_to: "none"
 environment:
   sdk: ">=2.18.0 <4.0.0"
@@ -8,9 +8,15 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^2.3.7
+  firebase_core: ^2.22.0
+  firebase_auth: ^4.6.0
+  isar: ^4.0.0
+  isar_flutter_libs: ^4.0.0
   shared_preferences: ^2.2.0
-  uuid: ^3.0.7
+  fl_chart: ^0.60.0
   intl: ^0.18.1
+  flutter_localizations:
+    sdk: flutter
 
 flutter:
   uses-material-design: true

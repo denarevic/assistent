@@ -1,40 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/theme_provider.dart';
-import '../providers/locale_provider.dart';
+import '../providers/auth_provider.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = ref.watch(themeProvider);
-    final locale = ref.watch(localeProvider);
-
     return Scaffold(
-      appBar: AppBar(title: const Text("Settings")),
-      body: ListView(
-        children: [
-          SwitchListTile(
-            value: theme == ThemeMode.dark,
-            title: const Text("Dark Theme"),
-            onChanged: (_) => ref.read(themeProvider.notifier).toggle(),
-          ),
-          ListTile(
-            title: const Text("Language"),
-            subtitle: Text(locale.languageCode),
-            trailing: DropdownButton<String>(
-              value: locale.languageCode,
-              onChanged: (v) =>
-                  ref.read(localeProvider.notifier).switchLocale(v!),
-              items: const [
-                DropdownMenuItem(value: "en", child: Text("English")),
-                DropdownMenuItem(value: "ru", child: Text("Русский")),
-              ],
-            ),
-          )
-        ],
-      ),
+      appBar: AppBar(title: Text('Настройки')),
+      body: ListView(children: [
+        ListTile(title: Text('Тема'), trailing: Text('Светлая')),
+        ListTile(title: Text('Язык'), trailing: Text('Русский')),
+        SwitchListTile(value: true, onChanged: (v) {}, title: Text('Уведомления')),
+        SwitchListTile(value: true, onChanged: (v) {}, title: Text('Синхронизация')),
+        SizedBox(height: 24),
+        Padding(padding: EdgeInsets.symmetric(horizontal:16), child: SizedBox(width: double.infinity, height:52, child: ElevatedButton(onPressed: () async { await ref.read(authControllerProvider).signOut(); ref.read(authStateProvider.notifier).state=false; }, child: Text('Выйти')))),
+      ]),
     );
   }
 }

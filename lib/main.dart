@@ -1,43 +1,40 @@
 // main.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'core/constants.dart';
-import 'data/local/storage.dart';
-import 'data/repository/transaction_repository_impl.dart';
+import 'presentation/pages/auth_page.dart';
 import 'presentation/pages/home_page.dart';
-import 'presentation/providers/transaction_provider.dart';
+import 'presentation/providers/auth_provider.dart';
+
+// NOTE: You must add your Firebase options in firebase_options.dart (use flutterfire CLI or console)
+// For the purpose of this demo, Firebase initialization is shown but config is omitted.
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final prefs = await SharedPreferences.getInstance();
-  final storage = LocalStorage(prefs);
-  final repo = TransactionRepositoryImpl(storage: storage);
-
-  runApp(
-    ProviderScope(
-      overrides: [
-        transactionRepositoryProvider.overrideWithValue(repo),
-      ],
-      child: MyApp(),
-    ),
-  );
+  await Firebase.initializeApp();
+  runApp(ProviderScope(child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLogged = ref.watch(authStateProvider);
     return MaterialApp(
       title: kAppTitle,
-      theme: ThemeData(
-        primaryColor: kPrimaryColor,
-        scaffoldBackgroundColor: kBackgroundColor,
-        appBarTheme: AppBarTheme(backgroundColor: kPrimaryColor),
-        floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: kAccentColor),
-      ),
-      home: const HomePage(),
+      theme: lightTheme,
+      darkTheme: darkTheme,
+      themeMode: ThemeMode.system,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('ru'), Locale('en')],
+      home: isLogged ? const HomePage() : const AuthPage(),
     );
   }
 }

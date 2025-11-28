@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 
-const kAppTitle = 'Финансовый кошелёк';
-const kPrimaryColor = Color(0xFF1E88E5);
-const kAccentColor = Color(0xFF26A69A);
-const kBackgroundColor = Color(0xFFF6F8FB);
+const kAppTitle = 'Умный персональный ассистент';
 
-const transactionsStorageKey = 'transactions_json';
+const primaryBlue = Color(0xFF2F80ED);
+const accentBlue = Color(0xFF56CCF2);
+const bgColor = Color(0xFFFFFFFF);
+
+final lightTheme = ThemeData(
+  primaryColor: primaryBlue,
+  scaffoldBackgroundColor: bgColor,
+  appBarTheme: AppBarTheme(backgroundColor: bgColor, elevation: 0, foregroundColor: Colors.black),
+  floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: primaryBlue),
+  textTheme: TextTheme(
+    headline1: TextStyle(fontSize: 34, fontFamily: 'Roboto', fontWeight: FontWeight.w700),
+    headline6: TextStyle(fontSize: 20),
+    bodyText1: TextStyle(fontSize: 16),
+  ),
+);
+
+final darkTheme = ThemeData.dark();

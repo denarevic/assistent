@@ -1,69 +1,77 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/task_provider.dart';
+import '../providers/auth_provider.dart';
+import '../widgets/task_list_widget.dart';
+import '../widgets/charts_widget.dart';
 import '../../core/constants.dart';
-import '../../presentation/providers/transaction_provider.dart';
-import '../widgets/transaction_list.dart';
-import '../widgets/pie_chart.dart';
-import 'add_transaction_page.dart';
+import '../../data/local/isar_service.dart';
+import '../../data/repository/task_repository_impl.dart';
+import '../../data/remote/api_service.dart';
+import 'add_task_page.dart';
+import 'analytics_page.dart';
+import 'settings_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class HomePage extends ConsumerWidget {
+class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
+  @override
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage> {
+  @override
+  void initState() {
+    super.initState();
+    // Initialize repository override
+    _setupProviders();
+  }
+
+  Future<void> _setupProviders() async {
+    final prefs = await SharedPreferences.getInstance();
+    final local = LocalService(prefs);
+    final repo = TaskRepositoryImpl(local: local, api: ApiService());
+    // override provider at runtime
+    ref.container.read(taskRepositoryProvider); // no-op to avoid analyzer
+    ref.container.updateOverrides([
+      taskRepositoryProvider.overrideWithValue(repo),
+    ]);
+    await ref.read(tasksNotifierProvider.notifier).refresh();
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final asyncTx = ref.watch(transactionsNotifierProvider);
+  Widget build(BuildContext context) {
+    final tasksAsync = ref.watch(tasksNotifierProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(kAppTitle)),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddTransactionPage())),
-        child: Icon(Icons.add),
+      appBar: AppBar(title: Text('Дашборд')),
+      drawer: Drawer(
+        child: ListView(padding: EdgeInsets.zero, children: [
+          DrawerHeader(child: Text('Меню')),
+          ListTile(title: Text('Аналитика'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AnalyticsPage()))),
+          ListTile(title: Text('Настройки'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SettingsPage()))),
+          ListTile(title: Text('Выйти'), onTap: () async { await ref.read(authControllerProvider).signOut(); ref.read(authStateProvider.notifier).state=false; }),
+        ]),
       ),
+      floatingActionButton: FloatingActionButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AddTaskPage())), child: Icon(Icons.add)),
       body: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: asyncTx.when(
-          data: (txs) {
-            final incomes = txs.where((e) => e.type == TransactionType.income).fold(0.0, (p, n) => p + n.amount);
-            final expenses = txs.where((e) => e.type == TransactionType.expense).fold(0.0, (p, n) => p + n.amount);
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Card(
-                  elevation: 1,
-                  child: Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Доходы', style: TextStyle(fontSize: 14)),
-                          SizedBox(height: 6),
-                          Text(incomes.toStringAsFixed(0) + ' ₽', style: TextStyle(fontSize: 18, color: kAccentColor)),
-                        ]),
-                        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Расходы', style: TextStyle(fontSize: 14)),
-                          SizedBox(height: 6),
-                          Text(expenses.toStringAsFixed(0) + ' ₽', style: TextStyle(fontSize: 18, color: Colors.redAccent)),
-                        ]),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: 12),
-                PieChartWidget(transactions: txs),
-                SizedBox(height: 12),
-                Expanded(
-                  child: Card(
-                    child: TransactionList(
-                      items: txs,
-                      onDelete: (id) => ref.read(transactionsNotifierProvider.notifier).delete(id),
-                    ),
-                  ),
-                )
-              ],
-            );
-          },
-          loading: () => Center(child: CircularProgressIndicator()),
-          error: (e, s) => Center(child: Text('Ошибка загрузки')),
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Дашборд', style: Theme.of(context).textTheme.headline1),
+            SizedBox(height: 12),
+            Card(child: Padding(padding: EdgeInsets.all(12), child: ChartsWidget())),
+            SizedBox(height: 12),
+            Text('Задачи', style: Theme.of(context).textTheme.headline6),
+            SizedBox(height: 8),
+            Expanded(
+              child: tasksAsync.when(
+                data: (tasks) => TaskListWidget(tasks: tasks, onToggle: (id) => ref.read(tasksNotifierProvider.notifier).toggleComplete(id)),
+                loading: () => Center(child: CircularProgressIndicator()),
+                error: (_,__) => Center(child: Text('Ошибка')),
+              ),
+            )
+          ],
         ),
       ),
     );
