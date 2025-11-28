@@ -1,0 +1,17 @@
+{
+  "wallet": "Кошелёк",
+  "balance": "Баланс",
+  "settings": "Настройки",
+  "addTransaction": "Добавить транзакцию",
+  "income": "Доходы",
+  "expenses": "Расходы",
+  "noTransactions": "Пока нет транзакций",
+  "amount": "Сумма",
+  "title": "Название",
+  "category": "Категория",
+  "isIncome": "Доход?",
+  "add": "Добавить",
+  "language": "Язык",
+  "darkTheme": "Тёмная тема",
+  "statistics": "Статистика"
+}
